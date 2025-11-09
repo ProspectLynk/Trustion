@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal: ProspectLynk & Trustion Validate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals (Slate, Stone) with a Teal accent -->
+    <!-- Application Structure Plan: The proposal is redesigned as an interactive dashboard with three main tabs: "The Opportunity," "Our Process," and "Investment & Value." This thematic structure transforms the linear document into an explorable experience. Users can easily switch between understanding the target market (ICP/Personas), seeing the execution plan, and evaluating the cost/benefit. This non-linear approach encourages exploration and makes the complex information more digestible and engaging for busy executives. -->
+    <!-- Visualization & Content Choices: 
+        1. ICP & Personas -> Goal: Organize/Inform -> Presentation: Interactive cards in a grid layout. Interaction: Clicking a persona card dynamically updates a "Value Proposition" detail view, making the connection between target and solution explicit. Method: HTML/Tailwind/JS. A testimonial is included for credibility.
+        2. Execution Strategy -> Goal: Explain a Process -> Presentation: A visual 5-step horizontal stepper. Interaction: Clicking a step highlights it and reveals a detailed description, turning a static list into a clear, guided journey. Method: HTML/Tailwind/JS.
+        3. Pricing -> Goal: Compare/Persuade -> Presentation: Interactive pricing table with a corresponding bar chart. Interaction: Selecting a pricing tier highlights the bar on the chart and updates the Strategic Data Value insight, demonstrating the value and cost-effectiveness of high-volume tiers. Library: Chart.js for the visual comparison.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        @keyframes pulse-glowing {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(13, 148, 136, 0);
+            }
+        }
+        .animate-pulse {
+            animation: pulse-glowing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+
+
+
+
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .tab-active {
+            border-color: #0d9488; /* teal-600 */
+            color: #0d9488; /* teal-600 */
+            background-color: #f0fdfa; /* teal-50 */
+        }
+        .tab-inactive {
+            border-color: transparent;
+            color: #64748b; /* slate-500 */
+        }
+        .step-active {
+            background-color: #0d9488; /* teal-600 */
+            color: white;
+            border-color: #0d9488; /* teal-600 */
+        }
+        .step-inactive {
+            background-color: #e2e8f0; /* slate-200 */
+            color: #475569; /* slate-600 */
+            border-color: #e2e8f0; /* slate-200 */
+        }
+        .price-card-active {
+            border-color: #0d9488; /* teal-600 */
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            transform: scale(1.05);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900">ProspectLynk <span class="text-teal-600">&</span> Trustion Validate</h1>
+            <p class="text-lg md:text-xl text-slate-600 mt-2">Securing Your First Lighthouse Clients in the Dutch Market</p>
+        </header>
+
+        <main>
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">Executive Summary: Trust in Dutch Supply Chains</h2>
+                    <p class="text-slate-600">This plan shows how ProspectLynk will find your first clients in the competitive Dutch Logistics sector. We use Trustion Validate's success in aviation to target key decision-makers in the Netherlands who need to fix problems like document fraud and manual compliance errors. We will use a simple 5-step process to give you a verified list of 1,000 to 5,000 contacts, helping you start your market expansion right away.</p>
+                </div>
+
+                <div class="border-b border-slate-200 mb-8">
+                    <nav class="flex flex-col sm:flex-row -mb-px" id="tabs">
+                        <button data-tab="opportunity" class="tab-active text-lg font-semibold py-4 px-6 border-b-2 transition-colors duration-300">💡 The Opportunity</button>
+                        <button data-tab="process" class="tab-inactive text-lg font-semibold py-4 px-6 border-b-2 transition-colors duration-300">⚙️ Our 5-Step Process</button>
+                        <button data-tab="investment" class="tab-inactive text-lg font-semibold py-4 px-6 border-b-2 transition-colors duration-300">💰 Investment & Value</button>
+                    </nav>
+                </div>
+
+                <div id="tab-content">
+                    <div id="opportunity" class="tab-pane">
+                        <div class="mb-10">
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">Ideal Customer Profile (ICP) Criteria</h3>
+                            <p class="text-slate-600 mb-6">We use these rules to find Dutch companies that must have reliable document verification and automation.</p>
+                            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                    <h4 class="font-bold text-slate-700">Main Industry</h4>
+                                    <p class="text-sm text-slate-600">Logistics & Supply Chain (3PL, Ports, Warehousing, Manufacturing).</p>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                    <h4 class="font-bold text-slate-700">Target Area</h4>
+                                    <p class="text-sm text-slate-600">The Netherlands (Only local focus, communication in English).</p>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                    <h4 class="font-bold text-slate-700">Main Problem</h4>
+                                    <p class="text-sm text-slate-600">Document accuracy, process stability, compliance, and stopping fraud.</p>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                    <h4 class="font-bold text-slate-700">Main Goal</h4>
+                                    <p class="text-sm text-slate-600">Modular Automation to quickly solve specific workflow issues.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                             <h3 class="text-xl font-bold text-slate-800 mb-2">Key People and Focus Areas</h3>
+                             <p class="text-slate-600 mb-6">We match the platform's value to the key managers. Click a person to see how we help them.</p>
+                            <div class="grid lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-1 flex flex-col gap-4">
+                                    <div class="persona-card cursor-pointer p-4 rounded-lg border-2 border-slate-200 hover:border-teal-500 transition-colors" data-persona="cxo">
+                                        <h4 class="font-bold text-slate-700">CXO (COO/CIO/CISO)</h4>
+                                        <p class="text-sm text-slate-500">Goal: Manage Risk, Ensure Company Stability</p>
+                                    </div>
+                                    <div class="persona-card cursor-pointer p-4 rounded-lg border-2 border-slate-200 hover:border-teal-500 transition-colors" data-persona="loyalty">
+                                        <h4 class="font-bold text-slate-700">Quality / Compliance Manager</h4>
+                                        <p class="text-sm text-slate-500">Goal: Prepare for Audits, Trace Processes Easily</p>
+                                    </div>
+                                    <div class="persona-card cursor-pointer p-4 rounded-lg border-2 border-slate-200 hover:border-teal-500 transition-colors" data-persona="product">
+                                        <h4 class="font-bold text-slate-700">Operations / Logistics Manager</h4>
+                                        <p class="text-sm text-slate-500">Goal: Automate Work, Make Things Faster</p>
+                                    </div>
+                                </div>
+                                <div id="persona-details" class="lg:col-span-2 bg-teal-50 text-teal-900 border border-teal-200 p-6 rounded-lg flex items-center">
+                                    <div>
+                                        <h4 id="persona-title" class="text-lg font-bold">Select a Persona</h4>
+                                        <p id="persona-text" class="mt-2">The value proposition tailored to the selected persona will appear here.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-12">
+                            <h3 class="text-xl font-bold text-slate-800 mb-4 text-center">Proof from Our Experience</h3>
+                            <div class="max-w-4xl mx-auto bg-stone-100 p-8 rounded-xl border-l-4 border-teal-600 shadow-md">
+                                <p class="text-lg italic text-slate-700">"Prospectlynk's dedication to data quality transformed our sales outreach. We stopped chasing bad leads and immediately saw our conversion rates jump by 35%. Their list segmentation allowed us to speak directly to the right decision-makers."</p>
+                                <p class="mt-4 text-right font-semibold text-teal-700">— Satisfied Client, Global B2B SaaS Provider</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="process" class="tab-pane hidden">
+                        <p class="text-slate-600 mb-8 text-center max-w-3xl mx-auto">Our test phase (PoC) focuses on finding and cleaning data, building a strong base for reaching out to the Dutch Logistics and Supply Chain ecosystem.</p>
+                        <div class="flex flex-col md:flex-row items-start justify-center gap-4 md:gap-0">
+                             <div class="w-full md:w-auto flex items-center gap-4 step-item" data-step="1">
+                                 <div class="step-circle step-active w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-2">1</div>
+                                 <div class="font-semibold">Match Client Goals</div>
+                             </div>
+                             <div class="w-full md:flex-1 h-px md:h-auto md:w-auto bg-slate-300 md:self-center"></div>
+                             <div class="w-full md:w-auto flex items-center gap-4 step-item" data-step="2">
+                                 <div class="step-circle step-inactive w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-2">2</div>
+                                 <div class="font-semibold">Check Customer Needs</div>
+                             </div>
+                             <div class="w-full md:flex-1 h-px md:h-auto md:w-auto bg-slate-300 md:self-center"></div>
+                              <div class="w-full md:w-auto flex items-center gap-4 step-item" data-step="3">
+                                 <div class="step-circle step-inactive w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-2">3</div>
+                                 <div class="font-semibold">Build Target List</div>
+                             </div>
+                             <div class="w-full md:flex-1 h-px md:h-auto md:w-auto bg-slate-300 md:self-center"></div>
+                              <div class="w-full md:w-auto flex items-center gap-4 step-item" data-step="4">
+                                 <div class="step-circle step-inactive w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-2">4</div>
+                                 <div class="font-semibold">Verify Data</div>
+                             </div>
+                             <div class="w-full md:flex-1 h-px md:h-auto md:w-auto bg-slate-300 md:self-center"></div>
+                              <div class="w-full md:w-auto flex items-center gap-4 step-item" data-step="5">
+                                 <div class="step-circle step-inactive w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-2">5</div>
+                                 <div class="font-semibold">Deliver List</div>
+                             </div>
+                        </div>
+                        <div id="step-details" class="mt-8 bg-slate-50 p-6 rounded-lg border border-slate-200 min-h-[150px]">
+                            <h4 id="step-title" class="text-lg font-bold text-slate-800"></h4>
+                            <p id="step-text" class="text-slate-600 mt-2"></p>
+                        </div>
+                    </div>
+
+                    <div id="investment" class="tab-pane hidden">
+                        <p class="text-slate-600 mb-8 text-center max-w-3xl mx-auto">Our prices are set to match the deep work needed for targeting C-level managers in the Netherlands. The cost per lead gets better as you buy more.</p>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <div class="price-card bg-white p-6 rounded-xl border-2 border-slate-200 transition-all duration-300 cursor-pointer" data-package="starter">
+                                <h4 class="text-xl font-bold text-slate-800">Launchpad</h4>
+                                <p class="text-4xl font-bold text-slate-900 mt-4">€0.80 <span class="text-lg font-medium text-slate-500">/ Lead</span></p>
+                                <p class="text-slate-600 mt-2">1,000 Total Qualified Leads</p>
+                                <p class="font-semibold text-slate-700 mt-4">Total: €800</p>
+                                <p class="text-sm text-slate-500 mt-4">First test run for one Dutch sector (e.g., 3PL & Warehousing).</p>
+                            </div>
+                            <div class="price-card bg-white p-6 rounded-xl border-2 border-slate-200 transition-all duration-300 cursor-pointer price-card-active relative" data-package="growth">
+                                <!-- Glowing Recommendation -->
+                                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 px-4 py-1 bg-teal-600 text-white text-xs font-bold rounded-full shadow-lg ring-2 ring-teal-300 animate-pulse">
+                                    HIGHLY RECOMMENDED
+                                </div>
+                                <h4 class="text-xl font-bold text-slate-800">Accelerate</h4>
+                                <p class="text-4xl font-bold text-slate-900 mt-4">€0.75 <span class="text-lg font-medium text-slate-500">/ Lead</span></p>
+                                <p class="text-slate-600 mt-2">2,000 Total Qualified Leads</p>
+                                <p class="font-semibold text-slate-700 mt-4">Total: €1,500</p>
+                                <p class="text-sm text-slate-500 mt-4">Building your pipeline for both main target groups (Compliance and Automation focus) at the same time.</p>
+                                <p class="text-xs italic text-teal-700 mt-2 font-semibold">We suggest this package because our experience shows it gives the best market penetration and validation results.</p>
+                            </div>
+                             <div class="price-card bg-white p-6 rounded-xl border-2 border-slate-200 transition-all duration-300 cursor-pointer" data-package="strategic">
+                                <h4 class="text-xl font-bold text-slate-800">Enterprise</h4>
+                                <p class="text-4xl font-bold text-slate-900 mt-4">€0.70 <span class="text-lg font-medium text-slate-500">/ Lead</span></p>
+                                <p class="text-slate-600 mt-2">5,000 Total Qualified Leads</p>
+                                <p class="font-semibold text-slate-700 mt-4">Total: €3,500</p>
+                                <p class="text-sm text-slate-500 mt-4">Maximum efficiency and reaching all defined target groups widely.</p>
+                            </div>
+                        </div>
+                        <div class="mt-12 grid md:grid-cols-2 gap-8 items-center">
+                             <div class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                                <h4 class="text-lg font-bold text-slate-800 flex items-center mb-2">
+                                    Strategic Data Value
+                                </h4>
+                                <p class="text-slate-600 text-sm">We focus on quality, not just quantity. Paying for verified data saves your sales team time and keeps your outreach reputation strong.</p>
+                                <div class="mt-4 space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-slate-700">Data Cleanliness Guarantee:</span>
+                                        <span id="accuracy-value" class="font-bold text-teal-600">95% Accuracy</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-slate-700">Estimated Sales Time Saved:</span>
+                                        <span id="time-saved" class="font-bold text-teal-600">40+ Hours (1K Lead Tier)</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-slate-700">ABM Readiness Score:</span>
+                                        <span class="font-bold text-teal-600">Excellent</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="costChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 p-8 bg-teal-100 rounded-xl border-2 border-teal-500 shadow-xl text-center">
+                <h3 class="text-2xl font-extrabold text-teal-800 mb-2">
+                    These Are Not Just Any Prospects.
+                </h3>
+                <p class="text-lg font-medium text-teal-700">
+                    These are High-Quality Prospects because we focus on their Buying Intent.
+                </p>
+                <p class="text-base text-teal-600 mt-2">
+                    We only give you data from companies and people who are interested now, or are highly likely to be interested in your service.
+                </p>
+            </div>
+
+            <footer class="text-center mt-12">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4">Ready for the Next Step?</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto mb-6">Our plan to use Trustion Validate's platform in the Dutch market is clear. Let's start mapping your target accounts now to get your first clients quickly.</p>
+            </footer>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tabs = document.querySelectorAll('#tabs button');
+    const tabPanes = document.querySelectorAll('#tab-content .tab-pane');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => {
+                t.classList.remove('tab-active');
+                t.classList.add('tab-inactive');
+            });
+            tab.classList.add('tab-active');
+            tab.classList.remove('tab-inactive');
+
+            tabPanes.forEach(pane => {
+                pane.classList.add('hidden');
+            });
+            document.getElementById(tab.dataset.tab).classList.remove('hidden');
+        });
+    });
+
+    const personaData = {
+        cxo: {
+            title: "For the CXO: Strategic Risk & Compliance",
+            text: "A zero-risk, auditable solution that protects the company brand from regulatory fines and data manipulation. This is about establishing a foundation of fraud-proof reliability for executive oversight in the critical Dutch logistics hubs."
+        },
+        loyalty: {
+            title: "For the Quality/Compliance Manager: Audit Readiness & Traceability",
+            text: "Implement blockchain-backed verification to instantly prove document integrity and streamline external compliance audits. This removes human error and ensures a perfect process audit trail, leveraging proven security methods."
+        },
+        product: {
+            title: "For the Operations/Logistics Manager: Efficiency & Quick Automation",
+            text: "Rapidly automate specific high-friction processes using a configurable, quick-to-market platform. This boosts operational efficiency immediately without waiting for a full-scale IT overhaul, solving specific workflow issues fast."
+        }
+    };
+
+    const personaCards = document.querySelectorAll('.persona-card');
+    const personaTitle = document.getElementById('persona-title');
+    const personaText = document.getElementById('persona-text');
+    
+    function updatePersonaDetails(personaKey) {
+        personaTitle.textContent = personaData[personaKey].title;
+        personaText.textContent = personaData[personaKey].text;
+        personaCards.forEach(card => card.classList.remove('bg-teal-50', 'border-teal-500'));
+        document.querySelector(`.persona-card[data-persona="${personaKey}"]`).classList.add('bg-teal-50', 'border-teal-500');
+    }
+
+    personaCards.forEach(card => {
+        card.addEventListener('click', () => {
+            updatePersonaDetails(card.dataset.persona);
+        });
+    });
+    updatePersonaDetails('cxo');
+
+    const stepData = {
+        1: { title: "Step 1: Match Client Goals", text: "We start with comprehensive research on the Dutch Logistics sector and a deep study of Trustion Validate's aviation reference case. You'll complete our Mandatory Discovery Form to confirm specific compliance standards and lighthouse client criteria." },
+        2: { title: "Step 2: Check Customer Needs", text: "We analyze Dutch market trends and ICP pain points (like fraud prevention or high manual processing costs) that Trustion Validate's modular platform directly solves. This intelligence guides our list filtering for maximum relevance." },
+        3: { title: "Step 3: Build Target List", text: "We build a list of target accounts using the ICP criteria and segment it by your priority sub-categories (e.g., Ports vs. Manufacturing). We then map key decision-makers (Operations, Quality, IT) within each Netherlands-based account." },
+        4: { title: "Step 4: Verify Data", text: "The leads we find must pass 5 critical quality checks to make sure they are a perfect fit and will not waste your time:<br><br><strong>1. AI Intent Match:</strong> We use special AI tools to get the first list. The AI looks only for companies based on the exact parameters (like size and industry) we gave it.<br><strong>2. Manual Website Review:</strong> Our team manually visits and checks each company's website to confirm the industry and location (The Netherlands).<br><strong>3. Recent News Check:</strong> We check the company's recent news to see if they are talking about digital projects, compliance issues, or automation needs—showing they might be ready to buy.<br><strong>4. Find the Right Person:</strong> We find the specific person (Operations Manager, Quality Manager, etc.) who has the power to make the final decision.<br><strong>5. Final Data Cleanliness:</strong> We confirm the person's email is correct and their job title is up-to-date (95% accuracy guaranteed)." },
+        5: { title: "Step 5: Deliver List", text: "The finalized, purified list of highly qualified contacts is delivered to your team. This structured delivery includes the complete account list, verified contact data, and our comprehensive Qualification Note summarizing the prospect's likely need (e.g., 'Target: Compliance, Pain: Regulatory Fines')." }
+    };
+    
+    const stepItems = document.querySelectorAll('.step-item');
+    const stepTitle = document.getElementById('step-title');
+    const stepText = document.getElementById('step-text');
+    
+    function updateStepDetails(stepKey) {
+        stepTitle.textContent = stepData[stepKey].title;
+        // Simple line breaks for list presentation
+        stepText.innerHTML = stepData[stepKey].text;
+        stepItems.forEach(item => item.querySelector('.step-circle').classList.replace('step-active', 'step-inactive'));
+        document.querySelector(`.step-item[data-step="${stepKey}"] .step-circle`).classList.replace('step-inactive', 'step-active');
+    }
+
+    stepItems.forEach(item => {
+        item.addEventListener('click', () => updateStepDetails(item.dataset.step));
+    });
+    updateStepDetails('1');
+    
+    // UPDATED PACKAGE DATA FOR EUROS (€) AND NEW TOTALS
+    const packageData = {
+        starter: { leads: 1000, costPerLead: 0.80, timeSaved: 40, accuracy: "95%" }, // CPL updated to 0.80
+        growth: { leads: 2000, costPerLead: 0.75, timeSaved: 100, accuracy: "97%" },
+        strategic: { leads: 5000, costPerLead: 0.70, timeSaved: 200, accuracy: "98%" }
+    };
+
+    let selectedPackage = 'growth'; // SETTING GROWTH AS INITIAL RECOMMENDED PACKAGE
+    const priceCards = document.querySelectorAll('.price-card');
+    const timeSavedElement = document.getElementById('time-saved');
+    const accuracyElement = document.getElementById('accuracy-value');
+    const strategicText = document.getElementById('time-saved').parentNode.querySelector('span:first-child');
+
+    function updateStrategicValue() {
+        const data = packageData[selectedPackage];
+        timeSavedElement.textContent = `${data.timeSaved}+ Hours (${data.leads} Lead Tier)`;
+        accuracyElement.textContent = `${data.accuracy} Accuracy`;
+        
+        if (selectedPackage === 'strategic') {
+            strategicText.textContent = 'Estimated Sales Time Saved (Max Efficiency):';
+        } else {
+             strategicText.textContent = 'Estimated Sales Time Saved:';
+        }
+    }
+    
+    priceCards.forEach(card => {
+        // Find the correct card and set it as active on load
+        if (card.dataset.package === selectedPackage) {
+            card.classList.add('price-card-active');
+        } else {
+            card.classList.remove('price-card-active');
+        }
+
+        card.addEventListener('click', () => {
+            selectedPackage = card.dataset.package;
+            priceCards.forEach(c => c.classList.remove('price-card-active'));
+            card.classList.add('price-card-active');
+            updateStrategicValue();
+            updateChartHighlight();
+        });
+    });
+
+    const ctx = document.getElementById('costChart').getContext('2d');
+    const costChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            // UPDATED CHART DATA TO NEW CPL VALUES
+            labels: ['Launchpad (1k leads)', 'Accelerate (2k leads)', 'Enterprise (5k leads)'],
+            datasets: [{
+                label: 'Cost Per Lead (€)',
+                data: [0.80, 0.75, 0.70], // CPL data updated
+                backgroundColor: ['#ccfbf1', '#ccfbf1', '#ccfbf1'],
+                borderColor: ['#99f6e4', '#99f6e4', '#99f6e4'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: {
+                    display: true,
+                    text: 'Cost Per Lead Decreases with Volume (€)',
+                    font: { size: 16 },
+                    color: '#334155'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) { label += ': '; }
+                            if (context.parsed.y !== null) {
+                                // Formatting for EUR
+                                label += new Intl.NumberFormat('en-DE', { style: 'currency', currency: 'EUR' }).format(context.parsed.y);
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Cost per Lead (EUR)', color: '#334155' },
+                    ticks: {
+                        callback: function(value) {
+                            return '€' + value.toFixed(2);
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    function updateChartHighlight() {
+        const backgroundColors = ['#ccfbf1', '#ccfbf1', '#ccfbf1'];
+        const borderColors = ['#99f6e4', '#99f6e4', '#99f6e4'];
+        const packageIndex = { 'starter': 0, 'growth': 1, 'strategic': 2 };
+        
+        backgroundColors[packageIndex[selectedPackage]] = '#0d9488';
+        borderColors[packageIndex[selectedPackage]] = '#0f766e';
+        
+        costChart.data.datasets[0].backgroundColor = backgroundColors;
+        costChart.data.datasets[0].borderColor = borderColors;
+        costChart.update();
+    }
+    
+    updateStrategicValue();
+    updateChartHighlight();
+});
+</script>
+</body>
+</html>
